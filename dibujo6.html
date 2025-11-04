@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dibujo RGB</title>
+<style>
+  body {
+    background-color: #f0f0f0;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  button, input[type=range] {
+    cursor: pointer;
+    font-size: 16px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+  }
+
+  .color-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #333;
+  }
+
+  #red { background: red; }
+  #green { background: green; }
+  #blue { background: blue; }
+  #eraser { background: #ccc; }
+  #toggle-bg { background: #333; color: white; }
+
+  canvas {
+    border: 2px solid #333;
+    background-color: white;
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+  <h1>Dibuja con RGB</h1>
+
+  <div class="toolbar">
+    <button class="color-btn" id="red"></button>
+    <button class="color-btn" id="green"></button>
+    <button class="color-btn" id="blue"></button>
+    <button id="eraser">Borrar</button>
+    <button id="toggle-bg">Fondo: Blanco</button>
+    <label for="size">Tamaño del lápiz</label>
+    <!-- 🔥 Aumentamos el máximo de 50 a 300 -->
+    <input type="range" id="size" min="1" max="300" value="5">
+  </div>
+
+  <canvas id="canvas" width="1000" height="1000"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let color = 'red';
+    let size = 5;
+    let background = 'white';
+    let erasing = false;
+    let lastX = 0, lastY = 0;
+
+    // Eventos del mouse
+    canvas.addEventListener('mousedown', (e) => {
+      drawing = true;
+      const rect = canvas.getBoundingClientRect();
+      lastX = e.clientX - rect.left;
+      lastY = e.clientY - rect.top;
+    });
+
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mouseleave', () => drawing = false);
+    canvas.addEventListener('mousemove', draw);
+
+    function draw(e) {
+      if (!drawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (erasing) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out'; // modo borrar
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.lineWidth = size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over'; // modo normal
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      lastX = x;
+      lastY = y;
+    }
+
+    // Botones de color
+    document.getElementById('red').onclick = () => { color = 'red'; erasing = false; };
+    document.getElementById('green').onclick = () => { color = 'green'; erasing = false; };
+    document.getElementById('blue').onclick = () => { color = 'blue'; erasing = false; };
+
+    // Borrador
+    document.getElementById('eraser').onclick = () => erasing = true;
+
+    // Cambiar tamaño del lápiz
+    document.getElementById('size').oninput = (e) => size = e.target.value;
+
+    // Cambiar fondo
+    document.getElementById('toggle-bg').onclick = () => {
+      background = (background === 'white') ? 'black' : 'white';
+      canvas.style.backgroundColor = background;
+      document.getElementById('toggle-bg').textContent =
+        'Fondo: ' + (background === 'white' ? 'Blanco' : 'Negro');
+    };
+  </script>
+</body>
+</html>
